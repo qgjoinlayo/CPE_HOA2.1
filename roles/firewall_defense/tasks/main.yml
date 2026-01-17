@@ -1,0 +1,36 @@
+---
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+- name: Set default deny incoming
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Allow allowed ports with rate limiting
+  ufw:
+    rule: limit
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+- name: Panic mode — block all incoming traffic
+  ufw:
+    direction: incoming
+    policy: deny
+  when: panic_mode
+
+- name: Panic mode — disable allowed ports
+  ufw:
+    rule: deny
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"
+  when: panic_mode

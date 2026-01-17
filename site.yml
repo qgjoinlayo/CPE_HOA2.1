@@ -1,0 +1,7 @@
+---
+- name: Apply firewall and SSH hardening
+  hosts: web_servers
+  become: yes
+  roles:
+    - firewall_defense
+    - sshd_config
